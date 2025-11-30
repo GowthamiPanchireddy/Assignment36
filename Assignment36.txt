@@ -1,0 +1,134 @@
+1. Basic Level
+a) Write short notes on what n8n is and its main use cases.
+ANS:-n8n (pronounced “n-eight-n”) is an open-source workflow automation tool that allows users to connect APIs, databases, services, and custom scripts without writing full applications.
+It follows a node-based system where each node performs a specific action (HTTP Request, Execute Command, Webhook, Email, MySQL, etc.)
+Main Use Cases:
+1,API Automation: Connect multiple APIs and transfer data between them.
+2,Data Processing: Transform or process data using built-in nodes or custom code.
+3,Event-Driven Workflows: Triggered by Webhooks, timers, or external events.
+4,Integration with Databases: Read/write to MySQL, PostgreSQL, MongoDB, etc.
+5,Custom Code Execution: Run scripts written in JavaScript, Python, Bash, or Java (via Execute Command).
+6,Business Process Automation: Automate notifications, reports, approvals, and user workflows.
+
+b) Install n8n locally or use the cloud version to explore the interface.
+ANS:-Two Ways
+        1. Cloud Version (Easiest)
+            *Go to n8n.io → Sign Up → n8n Cloud
+            *Access editor via web browser
+            *No installation needed
+
+        2. Local Installation
+              *Using npm: npm install n8n -g
+                          n8n
+              *Using Docker: docker run -it --rm -p 5678:5678 n8nio/n8n
+
+c) Create a simple Java program that prints a message and execute it through n8n using the 'Execute Command' node.
+ANS:-public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello from Java running inside n8n!");
+    }
+}
+
+2. Intermediate Level
+a) Create a REST API in Java (e.g., using Spring Boot) that returns a greeting message.
+ANS:-@RestController
+public class GreetingController {
+
+    @GetMapping("/greet")
+    public String greet() {
+        return "Hello from Java Spring Boot API!";
+    }
+}
+
+b) Use n8n’s HTTP Request node to send a GET request to your Java API and display the response.
+ANS:-Steps:
+        1,Add HTTP Request node
+        2,Method: GET
+               URL:http://localhost:8080/greet
+        3,Execute node
+        4,Response appears in output pane.
+
+c) Use a Webhook node to trigger this workflow when a request is received.
+ANS:-Steps:
+          1,Add Webhook node
+          2,Method: GET
+               URL: /trigger-greeting
+          3,Connect Webhook → HTTP Request
+          4,Call from browser: http://localhost:5678/webhook/trigger-greeting
+
+3. Advanced Level
+a) Build a Java application that stores user information in a database.
+ANS:-Entity:
+
+@Entity
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private String email;
+}
+
+Controller:
+
+@RestController
+public class UserController {
+
+    @PostMapping("/addUser")
+    public String addUser(@RequestBody User user) {
+        return "User saved successfully!";
+    }
+}
+
+b) Create an n8n workflow to collect data via a Webhook and send it to the Java application using an HTTP POST request.
+ANS:-Steps:
+        1,Add Webhook (POST) node
+            *URL: /user-data
+        2,Add HTTP Request node
+            *Method: POST
+            *URL: http://localhost:8080/addUser
+            *JSON Body: {{$json}} (data from webhook)
+
+EX:-When webhook receives JSON:
+
+{
+  "name": "Alice",
+  "email": "alice@example.com"
+}
+
+*It is forwarded to the Java application.
+
+c) Log workflow results using n8n’s Set or Function nodes.
+ANS:-{
+  "message": "Data sent to Java app",
+  "timestamp": "{{new Date().toISOString()}}"
+}
+
+4. Bonus Tasks
+a) Automate sending an email through n8n after Java processes the data.
+ANS:-Steps:
+            1,Add Email Send node
+            2,Configure SMTP (Gmail, Outlook, etc.)
+EXAMPLE:
+   Subject: User Processed
+   Body: The user data has been stored successfully.
+
+b) Schedule the workflow to trigger every 24 hours using the Cron node.
+ANS:-Cron Configuration:
+          *Mode: Every Day
+          *Time: 00:00 or any custom time
+          *Frequency: 24 hours
+
+Workflow automatically runs daily.
+
+c) Integrate your Java application with external APIs (like Slack or Trello) using n8n.
+ANS:- Examples:Slack Message Node
+
+Send message after user saved:
+    "New user added: {{ $json.name }}"
+
+Trello Node:
+*Create a card when new user registered:
+*Board: "Users"
+*List: "New Registrations"
+*Title: {{$json.name}}
